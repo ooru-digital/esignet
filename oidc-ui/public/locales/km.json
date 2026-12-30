@@ -159,6 +159,7 @@
     "mobile_number": "លេខទូរសព្ទ",
     "email_address": "អាសយដ្ឋានអ៊ីមែល",
     "otp_sent_msg": "សូមបញ្ចូលលេខ {{otpLength}}-ខ្ទង់ OTP ដែលបានផ្ញើទៅ",
+    "otp_sent_fallback_msg": "សូមបញ្ចូលលេខ OTP {{otpLength}} ខ្ទង់ដែលបានផ្ញើទៅអាសយដ្ឋានអ៊ីមែលដែលបានចុះឈ្មោះរបស់អ្នក។",
     "resend_otp_counter": "អ្នកអាចផ្ញើ OTP ឡើងវិញ {{min}}:{{sec}}",
     "mobile_placeholder": "លេខទូរសព្ទ៖ {{mobileNumber}}",
     "email_placeholder": "អាសយដ្ឋានអ៊ីមែល៖ {{emailAddress}}",
@@ -534,7 +535,8 @@
     "otp": {
       "IDA-OTA-001": "បានទទួលសំណើ OTP ច្រើនពេក។ ",
       "IDA-OTA-002": "មិនអាចផ្ញើ OTP បានទេ។ ",
-      "IDA-OTA-003": "OTP បានផុតកំណត់។ ",
+      "IDA-OTA-003": "OTP នេះបានផុតកំណត់។ សូមស្នើសុំ OTP ថ្មី។",
+      "otp_expired": "OTP នេះបានផុតកំណត់។ សូមស្នើសុំ OTP ថ្មី។",
       "IDA-OTA-004": "សូមបញ្ចូល OTP ត្រឹមត្រូវ។",
       "IDA-OTA-005": "ការផ្ទៀងផ្ទាត់ OTP មិនជោគជ័យទេ។ ",
       "IDA-OTA-006": "UIN ត្រូវបានចាក់សោសម្រាប់ការបង្កើត OTP ។ ",

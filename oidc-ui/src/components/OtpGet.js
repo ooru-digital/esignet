@@ -9,6 +9,10 @@ import ReCAPTCHA from "react-google-recaptcha";
 import ErrorBanner from "../common/ErrorBanner";
 import langConfigService from "../services/langConfigService";
 import redirectOnError from "../helpers/redirectOnError";
+import {
+  normalizeErrorCode,
+  resolveOtpErrorKey,
+} from "../helpers/authError";
 import LoginIDOptions from "./LoginIDOptions";
 import InputWithPrefix from "./InputWithPrefix";
 
@@ -214,20 +218,12 @@ export default function OtpGet({
       const { response, errors } = sendOtpResponse;
 
       if (errors != null && errors.length > 0) {
-        let errorCodeCondition =
-          langConfig.errors.otp[errors[0].errorCode] !== undefined &&
-          langConfig.errors.otp[errors[0].errorCode] !== null;
-
-        if (errorCodeCondition) {
-          setErrorBanner({
-            errorCode: `otp.${errors[0].errorCode}`,
-            show: true,
-          });
-        } else if (errors[0].errorCode === "invalid_transaction") {
-          redirectOnError(errors[0].errorCode, t2(`${errors[0].errorCode}`));
+        const errorCode = normalizeErrorCode(errors[0].errorCode);
+        if (errorCode === "invalid_transaction") {
+          redirectOnError(errorCode, t2(errorCode));
         } else {
           setErrorBanner({
-            errorCode: `${errors[0].errorCode}`,
+            errorCode: resolveOtpErrorKey(errorCode, langConfig),
             show: true,
           });
         }
