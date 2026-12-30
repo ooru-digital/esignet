@@ -15,6 +15,11 @@ import ErrorBanner from "../common/ErrorBanner";
 import langConfigService from "../services/langConfigService";
 import redirectOnError from "../helpers/redirectOnError";
 import ReCAPTCHA from "react-google-recaptcha";
+import {
+  getMaskedOtpDestinations,
+  normalizeErrorCode,
+  resolveOtpErrorKey,
+} from "../helpers/authError";
 
 const langConfig = await langConfigService.getEnLocaleConfiguration();
 
@@ -137,20 +142,12 @@ export default function OtpVerify({
       const { response, errors } = sendOtpResponse;
 
       if (errors != null && errors.length > 0) {
-        let errorCodeCondition =
-          langConfig.errors.otp[errors[0].errorCode] !== undefined &&
-          langConfig.errors.otp[errors[0].errorCode] !== null;
-
-        if (errorCodeCondition) {
-          setErrorBanner({
-            errorCode: `otp.${errors[0].errorCode}`,
-            show: true,
-          });
-        } else if (errors[0].errorCode === "invalid_transaction") {
-          redirectOnError(errors[0].errorCode, t2(`${errors[0].errorCode}`));
+        const errorCode = normalizeErrorCode(errors[0].errorCode);
+        if (errorCode === "invalid_transaction") {
+          redirectOnError(errorCode, t2(errorCode));
         } else {
           setErrorBanner({
-            errorCode: `${errors[0].errorCode}`,
+            errorCode: resolveOtpErrorKey(errorCode, langConfig),
             show: true,
           });
         }
@@ -158,8 +155,9 @@ export default function OtpVerify({
       } else {
         startTimer();
         setErrorBanner(null);
-        setOtpSentMobile(response.maskedMobile);
-        setOtpSentEmail(response.maskedEmail);
+        const destinations = getMaskedOtpDestinations(response);
+        setOtpSentMobile(destinations.maskedMobile);
+        setOtpSentEmail(destinations.maskedEmail);
       }
     } catch (error) {
       setErrorBanner({
@@ -186,8 +184,9 @@ export default function OtpVerify({
     setShowTimer(false);
     setShowResendOtp(false);
     setErrorBanner(null);
-    setOtpSentMobile(otpResponse.maskedMobile);
-    setOtpSentEmail(otpResponse.maskedEmail);
+    const destinations = getMaskedOtpDestinations(otpResponse);
+    setOtpSentMobile(destinations.maskedMobile);
+    setOtpSentEmail(destinations.maskedEmail);
     loadComponent();
 
     startTimer();
@@ -214,6 +213,13 @@ export default function OtpVerify({
       }
     }, 1000);
     setTimer(interval);
+  };
+
+  const enableResendNow = () => {
+    clearInterval(timer);
+    setShowTimer(false);
+    setShowResendOtp(true);
+    resetCaptcha();
   };
 
   const getMinFromSec = (seconds) => {
@@ -260,22 +266,17 @@ export default function OtpVerify({
       const { response, errors } = authenticateResponse;
 
       if (errors != null && errors.length > 0) {
-        let errorCodeCondition =
-          langConfig.errors.otp[errors[0].errorCode] !== undefined &&
-          langConfig.errors.otp[errors[0].errorCode] !== null;
-
-        if (errorCodeCondition) {
-          setErrorBanner({
-            errorCode: `otp.${errors[0].errorCode}`,
-            show: true,
-          });
-        } else if (errors[0].errorCode === "invalid_transaction") {
-          redirectOnError(errors[0].errorCode, t2(`${errors[0].errorCode}`));
+        const errorCode = normalizeErrorCode(errors[0].errorCode);
+        if (errorCode === "invalid_transaction") {
+          redirectOnError(errorCode, t2(errorCode));
         } else {
           setErrorBanner({
-            errorCode: `${errors[0].errorCode}`,
+            errorCode: resolveOtpErrorKey(errorCode, langConfig),
             show: true,
           });
+          if (errorCode === "otp_expired" || errorCode === "ida-ota-003") {
+            enableResendNow();
+          }
         }
         return;
       } else {
@@ -334,31 +335,27 @@ export default function OtpVerify({
         <div className="text-center break-words">
           {status.state !== states.LOADING && (
             <div className="w-full m-auto text-gray-500 mt-5 mb-1">
-              {otpSentMobile && otpSentEmail ? (
+              {otpSentMobile || otpSentEmail ? (
                 <>
                   {t1("otp_sent_msg", {
                     otpLength: otpLength,
                   })}
                   <h6 className="text-black">
-                    {otpSentMobile}
-                    <span className="mx-1">{t1("and")}</span>
-                    {otpSentEmail}
+                    {otpSentMobile && otpSentEmail ? (
+                      <>
+                        {otpSentMobile}
+                        <span className="mx-1">{t1("and")}</span>
+                        {otpSentEmail}
+                      </>
+                    ) : (
+                      otpSentMobile || otpSentEmail
+                    )}
                   </h6>
                 </>
-              ) : otpSentMobile ? (
-                <>
-                  {t1("otp_sent_msg", {
-                    otpLength: otpLength,
-                  })}
-                  <h6 className="text-black">{otpSentMobile}</h6>
-                </>
               ) : (
-                <>
-                  {t1("otp_sent_msg", {
-                    otpLength: otpLength,
-                  })}
-                  <h6 className="text-black">{otpSentEmail}</h6>
-                </>
+                t1("otp_sent_fallback_msg", {
+                  otpLength: otpLength,
+                })
               )}
             </div>
           )}

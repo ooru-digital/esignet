@@ -159,6 +159,7 @@
     "mobile_number": "மொபைல் எண்",
     "email_address": "மின்னஞ்சல் முகவரி",
     "otp_sent_msg": "அனுப்பப்பட்ட {{otpLength}} இலக்க OTP ஐ உள்ளிடவும்",
+    "otp_sent_fallback_msg": "உங்கள் பதிவு செய்யப்பட்ட மின்னஞ்சல் முகவரிக்கு அனுப்பப்பட்ட {{otpLength}} இலக்க OTP ஐ உள்ளிடவும்.",
     "resend_otp_counter": "நீங்கள் OTP ஐ மீண்டும் அனுப்பலாம் {{min}}:{{sec}}",
     "mobile_placeholder": "மொபைல் எண்: {{mobileNumber}}",
     "email_placeholder": "மின்னஞ்சல் முகவரி: {{emailAddress}}",
@@ -534,7 +535,8 @@
     "otp": {
       "IDA-OTA-001": "பல OTP கோரிக்கைகள் பெறப்பட்டன. ",
       "IDA-OTA-002": "OTP ஐ அனுப்ப முடியவில்லை. ",
-      "IDA-OTA-003": "OTP காலாவதியானது. ",
+      "IDA-OTA-003": "இந்த OTP காலாவதியானது. புதிய OTP-ஐ கோரவும்.",
+      "otp_expired": "இந்த OTP காலாவதியானது. புதிய OTP-ஐ கோரவும்.",
       "IDA-OTA-004": "சரியான OTP ஐ உள்ளிடவும்.",
       "IDA-OTA-005": "OTP சரிபார்ப்பு தோல்வியடைந்தது. ",
       "IDA-OTA-006": "OTP உருவாக்க UIN பூட்டப்பட்டுள்ளது. ",
